@@ -1,0 +1,42 @@
+# Legacy code (old CustomTkinter UI + old core/ package, not shipped)
+ui_legacy/
+core/
+ui/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+
+# Build / PyInstaller
+build/
+dist/
+*.exe
+*.manifest
+
+# Logs / backups / temp
+*.log
+*.bak
+*.bak_encoding
+*.tmp
+
+# Personal data
+data/settings.json
+data/app.log
+data/images/*
+!data/images/.gitkeep
+data/.sfx_cache/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
