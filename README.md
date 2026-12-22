@@ -6,7 +6,7 @@
 - **Frontend:** React 18 + Vite + TypeScript + Tailwind CSS — `frontend/`.
 - **Hitsound:** Web Audio API tổng hợp trực tiếp trong WebView2 (normal / whistle / finish / clap), không cần `pygame`.
 - **Theme:** 100% CSS custom properties trên `:root`; Dark/Light đổi bằng `data-theme` (không mount/unmount React tree); accent Hồng / Xanh / Custom HEX với màu hover/soft/on-accent tính theo độ tương phản WCAG.
-- **Tối ưu máy yếu (ThinkPad L570…):** tự phát hiện CPU/RAM qua `app_backend/system_info.py`; chế độ `Auto / Normal / Lite` (trong TopBar hoặc Cài đặt). Chế độ Lite tắt blur/shadow/transition, giảm bo góc, khóa DPR canvas = 1, playback 30 FPS, phân trang 50 pattern + "Xem thêm (+50)".
+- **Tối ưu máy yếu:** tự phát hiện CPU/RAM qua `app_backend/system_info.py`; chế độ `Auto / Normal / Lite` (trong TopBar hoặc Cài đặt). Chế độ Lite tắt blur/shadow/transition, giảm bo góc, khóa DPR canvas = 1, playback 30 FPS, phân trang 50 pattern + "Xem thêm (+50)".
 - **Song ngữ:** Tiếng Việt / English (`locales/vi.json`, `locales/en.json`).
 
 ## Documentation
@@ -16,8 +16,6 @@
 | Hướng dẫn sử dụng (Tiếng Việt) | Quick Start, toàn bộ tính năng, phím tắt thực tế, xử lý sự cố & FAQ — bản Markdown | [docs/USER_GUIDE_VI.md](./docs/USER_GUIDE_VI.md) |
 | User Guide (English) | Quick Start, full feature reference, verified shortcut table, troubleshooting & FAQ — Markdown | [docs/USER_GUIDE_EN.md](./docs/USER_GUIDE_EN.md) |
 | Wiki offline (VI / EN) | Trang HTML tự chứa 100%: tìm kiếm trực tiếp, chuyển VI/EN tức thì, mục lục thông minh (scrollspy), nút copy nhanh và 4 sơ đồ minh họa | [docs/index.html](./docs/index.html) |
-
-> Các hình minh họa trong `docs/assets/` được tạo lại bằng `python scripts/generate_docs_assets.py` (Pillow, siêu lấy mẫu 2× rồi thu bằng LANCZOS) và được nhúng Base64 vào `docs/index.html` — wiki không tải bất kỳ tài nguyên ngoài nào (không CDN, không Google Fonts, không ảnh từ mạng).
 
 ## Cài đặt & chạy
 
@@ -112,8 +110,6 @@ osu_pattern_manager_desktop/
 ├── scripts/generate_docs_assets.py  # Vẽ lại docs/assets/*.png và nhúng Base64 vào docs/index.html
 └── requirements.txt
 ```
-
-> `ui_legacy/` là mã tham chiếu của bản CustomTkinter cũ; các import `core.*` bên trong không còn tồn tại trong layout mới (`core/` đã được tái cấu trúc thành `app_backend/`). Ứng dụng hiện tại **không** import `ui_legacy/`, `customtkinter` hay `pygame`.
 
 ## Kiểm thử
 
