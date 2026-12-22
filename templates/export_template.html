@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ export_title }}</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-alt: #1d212b;
+      --border: #262c3a;
+      --text: #e6e9f0;
+      --muted: #9aa3b2;
+      --pink: #ff66aa;
+      --cyan: #66ccff;
+      --ok: #3ecf8e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand h1 { margin: 0; font-size: 20px; }
+    .brand p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .controls input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 6px;
+      min-width: 220px;
+      font-size: 13px;
+    }
+    main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
+    .tag-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+    .tag-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tag-btn.active {
+      background: rgba(255, 102, 170, 0.16);
+      border-color: var(--pink);
+      color: var(--text);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .card-head h2 { margin: 0 0 6px; font-size: 18px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); }
+    .meta strong { color: var(--cyan); font-weight: 600; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(102, 204, 255, 0.12);
+      border: 1px solid rgba(102, 204, 255, 0.35);
+      color: var(--cyan);
+    }
+    .btn-copy {
+      background: var(--pink);
+      color: #0f1115;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-copy.copied { background: var(--ok); }
+    .previews {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .preview-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .preview-box .lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .preview-box img { width: 100%; height: auto; display: block; border-radius: 4px; }
+    .notes { margin: 0 0 12px; font-size: 13px; color: #cbd2df; white-space: pre-wrap; }
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      overflow-x: auto;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #d6dde9;
+      margin: 0;
+      max-height: 220px;
+    }
+    .empty { text-align: center; padding: 48px 16px; color: var(--muted); }
+    footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>{{ export_title }}</h1>
+      <p>{{ total_count }} pattern{{ '' if total_count == 1 else 's' }} · Exported {{ generated_at }}{% if active_filter %} · Filter: {{ active_filter }}{% endif %} · Offline Self-Contained HTML</p>
+    </div>
+    {% if total_count > 1 %}
+    <div class="controls">
+      <input type="text" id="filterInput" placeholder="Filter patterns offline...">
+    </div>
+    {% endif %}
+  </header>
+
+  <main>
+    {% if total_count > 1 and all_tags %}
+    <div class="tag-bar" id="tagBar">
+      <button class="tag-btn active" data-tag="">All ({{ total_count }})</button>
+      {% for t in all_tags %}
+      <button class="tag-btn" data-tag="{{ t }}">{{ t }}</button>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div id="cards">
+      {% for p in patterns %}
+      <article class="card" data-tags="{{ p.tags_joined }}" data-search="{{ (p.title ~ ' ' ~ p.source_map ~ ' ' ~ p.notes ~ ' ' ~ p.tags_joined ~ ' ' ~ (p.bpm or ''))|lower }}">
+        <div class="card-head">
+          <div>
+            <h2>{{ p.title }}</h2>
+            <div class="meta">
+              {% if p.bpm %}<span><strong>{{ p.bpm }}</strong> BPM</span>{% endif %}
+              <span><strong>{{ p.stats.count }}</strong> objects ({{ p.stats.circles }}C / {{ p.stats.sliders }}S / {{ p.stats.spinners }}Sp)</span>
+              <span>Duration: <strong>{{ p.stats.duration_ms }} ms</strong></span>
+              <span>Avg spacing: <strong>{{ p.stats.avg_spacing }} px</strong></span>
+              {% if p.source_map %}<span>Map: {{ p.source_map }}</span>{% endif %}
+            </div>
+            {% if p.tags %}
+            <div class="tags">
+              {% for t in p.tags %}<span class="tag">{{ t }}</span>{% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          <button class="btn-copy" data-ho="{{ p.hit_objects }}">Copy [HitObjects]</button>
+        </div>
+
+        <div class="previews">
+          <div class="preview-box">
+            <div class="lbl">Auto-Rendered 512×384 Playfield</div>
+            <img src="{{ p.svg_uri }}" alt="Auto-rendered preview for {{ p.title }}">
+          </div>
+          {% if p.screenshot_uri %}
+          <div class="preview-box">
+            <div class="lbl">Attached Editor Screenshot</div>
+            <img src="{{ p.screenshot_uri }}" alt="Screenshot for {{ p.title }}">
+          </div>
+          {% endif %}
+        </div>
+
+        {% if p.notes %}
+        <p class="notes">{{ p.notes }}</p>
+        {% endif %}
+
+        <pre>{{ p.hit_objects }}</pre>
+      </article>
+      {% endfor %}
+    </div>
+
+    <div class="empty" id="noMatch" style="display:none;">No patterns match your filter.</div>
+  </main>
+
+  <footer>Generated by osu! Mapping Pattern Manager · Works completely offline with zero external dependencies.</footer>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.btn-copy').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var text = btn.getAttribute('data-ho') || '';
+          var done = function () {
+            var old = btn.textContent;
+            btn.textContent = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(function () {
+              btn.textContent = old;
+              btn.classList.remove('copied');
+            }, 1400);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(fallback);
+          } else {
+            fallback();
+          }
+          function fallback() {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+          }
+        });
+      });
+
+      var filterInput = document.getElementById('filterInput');
+      var tagBar = document.getElementById('tagBar');
+      var cards = Array.from(document.querySelectorAll('.card'));
+      var noMatch = document.getElementById('noMatch');
+      var activeTag = '';
+
+      function applyFilter() {
+        var q = filterInput ? filterInput.value.trim().toLowerCase() : '';
+        var visible = 0;
+        cards.forEach(function (card) {
+          var hay = card.getAttribute('data-search') || '';
+          var tags = (card.getAttribute('data-tags') || '').split(',');
+          var matchQ = !q || hay.indexOf(q) !== -1;
+          var matchTag = !activeTag || tags.indexOf(activeTag) !== -1;
+          var show = matchQ && matchTag;
+          card.style.display = show ? '' : 'none';
+          if (show) visible++;
+        });
+        if (noMatch) noMatch.style.display = visible === 0 ? '' : 'none';
+      }
+
+      if (filterInput) filterInput.addEventListener('input', applyFilter);
+      if (tagBar) {
+        tagBar.addEventListener('click', function (e) {
+          var btn = e.target.closest('.tag-btn');
+          if (!btn) return;
+          tagBar.querySelectorAll('.tag-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          activeTag = btn.getAttribute('data-tag') || '';
+          applyFilter();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
